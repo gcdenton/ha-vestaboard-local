@@ -9,16 +9,17 @@ content written by Claude.
 
 ## What you need
 
-- Home Assistant 2025.8 or newer, with [HACS](https://hacs.xyz)
+- Home Assistant 2025.8 or newer, with the Marketplace (formerly [HACS](https://hacs.xyz))
 - A Vestaboard **Flagship** with Local API access. Request it from Vestaboard; they email you an
   **enablement token**. (Vestaboard doesn't document the Local API for the Note.)
 - The board on a **fixed IP address**: set a DHCP reservation in your router.
 
 ## Install
 
-1. **HACS → ⋮ (top right) → Custom repositories.** Add
+1. **Marketplace (formerly HACS) → ⋮ (top right) → Custom repositories.** Add
    `https://github.com/gcdenton/ha-vestaboard-local` with type **Integration**.
-2. Search HACS for **Vestaboard Local** → **Download**.
+   It isn't in the public listing, so this step is required.
+2. Find **Vestaboard Local** in the Marketplace (it shows under **New**) → **Download**.
 3. Restart Home Assistant (**Settings → System → ⏻ → Restart Home Assistant**).
 4. **Settings → Devices & services → Add integration → Vestaboard Local.**
    - **IP address:** the board's fixed IP.
@@ -28,7 +29,7 @@ content written by Claude.
 
 The board starts rotating within a minute. Everything else is on the **Vestaboard** device page.
 
-Updates appear in HACS like any other integration.
+Updates appear in the Marketplace like any other integration.
 
 ## The device page
 
@@ -135,7 +136,7 @@ If you ran the earlier copy-the-files version:
 2. Move these out of `/config/packages/` (keep a backup elsewhere): `vestaboard.yaml`,
    `vestaboard_transitions.yaml`, `vestaboard_presence.yaml`, `vestaboard_context.yaml`,
    `vestaboard_claude.yaml`. The integration now does all of it.
-3. Install from HACS (above). It replaces `custom_components/vestaboard_local`.
+3. Install from the Marketplace (above). It replaces `custom_components/vestaboard_local`.
 4. Restart, then **Add integration → Vestaboard Local** with the IP and **API key**.
 5. Set quiet hours, interval and transition on the device page; import the blueprints.
 6. In `/config/vestaboard/library/`, keep the `generated_*.json` files (Claude's and your

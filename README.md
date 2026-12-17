@@ -138,7 +138,9 @@ If you ran the earlier copy-the-files version:
 3. Install from HACS (above). It replaces `custom_components/vestaboard_local`.
 4. Restart, then **Add integration → Vestaboard Local** with the IP and **API key**.
 5. Set quiet hours, interval and transition on the device page; import the blueprints.
-6. Your `/config/vestaboard/library/` (including Claude's additions) and history are used as-is.
+6. In `/config/vestaboard/library/`, keep the `generated_*.json` files (Claude's and your
+   additions) and delete the other six (`star_wars.json`, `leadership.json`, …). They now ship
+   with the integration, with a few fixes, and old copies would otherwise show up alongside.
 7. Update your dashboard card (entity names changed; see above).
 
 If the old `vestaboard_local:` YAML block is still present, it's imported once and a repair

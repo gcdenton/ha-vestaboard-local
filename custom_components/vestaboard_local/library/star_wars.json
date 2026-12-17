@@ -1,0 +1,636 @@
+{
+ "category": "star_wars",
+ "name": "Star Wars",
+ "items": [
+  {
+   "text": "Do. Or do not. There is no try.",
+   "by": "Yoda"
+  },
+  {
+   "text": "Fear is the path to the dark side. Fear leads to anger. Anger leads to hate. Hate leads to suffering.",
+   "by": "Yoda"
+  },
+  {
+   "text": "Luminous beings are we, not this crude matter.",
+   "by": "Yoda"
+  },
+  {
+   "text": "Size matters not.",
+   "by": "Yoda"
+  },
+  {
+   "text": "Difficult to see. Always in motion is the future.",
+   "by": "Yoda"
+  },
+  {
+   "text": "Wars not make one great.",
+   "by": "Yoda"
+  },
+  {
+   "text": "You must unlearn what you have learned.",
+   "by": "Yoda"
+  },
+  {
+   "text": "The greatest teacher, failure is.",
+   "by": "Yoda"
+  },
+  {
+   "text": "Train yourself to let go of everything you fear to lose.",
+   "by": "Yoda"
+  },
+  {
+   "text": "Judge me by my size, do you?",
+   "by": "Yoda"
+  },
+  {
+   "text": "Pass on what you have learned.",
+   "by": "Yoda"
+  },
+  {
+   "text": "Much to learn, you still have.",
+   "by": "Yoda"
+  },
+  {
+   "text": "Never tell me the odds!",
+   "by": "Han Solo"
+  },
+  {
+   "text": "Great shot, kid! That was one in a million!",
+   "by": "Han Solo"
+  },
+  {
+   "text": "Hokey religions and ancient weapons are no match for a good blaster at your side, kid.",
+   "by": "Han Solo"
+  },
+  {
+   "text": "Laugh it up, fuzzball.",
+   "by": "Han Solo"
+  },
+  {
+   "text": "Chewie, we're home.",
+   "by": "Han Solo"
+  },
+  {
+   "text": "I love you.\nI know.",
+   "by": "Leia & Han"
+  },
+  {
+   "text": "Help me, Obi-Wan Kenobi. You're my only hope.",
+   "by": "Leia"
+  },
+  {
+   "text": "Aren't you a little short for a stormtrooper?",
+   "by": "Leia"
+  },
+  {
+   "text": "These aren't the droids you're looking for.",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "Your eyes can deceive you. Don't trust them.",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "Who's the more foolish: the fool, or the fool who follows him?",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "Hello there!",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "In my experience, there's no such thing as luck.",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "That's no moon. It's a space station.",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "The Force will be with you. Always.",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "I find your lack of faith disturbing.",
+   "by": "Darth Vader"
+  },
+  {
+   "text": "No. I am your father.",
+   "by": "Darth Vader"
+  },
+  {
+   "text": "Impressive. Most impressive.",
+   "by": "Darth Vader"
+  },
+  {
+   "text": "The Force is strong with this one.",
+   "by": "Darth Vader"
+  },
+  {
+   "text": "Search your feelings. You know it to be true.",
+   "by": "Darth Vader"
+  },
+  {
+   "text": "It's a trap!",
+   "by": "Admiral Ackbar"
+  },
+  {
+   "text": "This is the way.",
+   "by": "The Mandalorian"
+  },
+  {
+   "text": "I have spoken.",
+   "by": "Kuiil"
+  },
+  {
+   "text": "Rebellions are built on hope.",
+   "by": "Jyn Erso"
+  },
+  {
+   "text": "I'm one with the Force. The Force is with me.",
+   "by": "Chirrut Imwe"
+  },
+  {
+   "text": "Stay on target.",
+   "by": "Gold Five"
+  },
+  {
+   "text": "I am a Jedi, like my father before me.",
+   "by": "Luke Skywalker"
+  },
+  {
+   "text": "Let the Wookiee win.",
+   "by": "C-3PO"
+  },
+  {
+   "text": "We're doomed.",
+   "by": "C-3PO"
+  },
+  {
+   "text": "Sir, the possibility of successfully navigating an asteroid field is approximately 3,720 to 1!",
+   "by": "C-3PO"
+  },
+  {
+   "text": "Mind tricks don't work on me.",
+   "by": "Watto"
+  },
+  {
+   "text": "Now this is podracing!",
+   "by": "Anakin Skywalker"
+  },
+  {
+   "text": "I don't like sand. It's coarse and rough and irritating and it gets everywhere.",
+   "by": "Anakin Skywalker"
+  },
+  {
+   "text": "Power! Unlimited power!",
+   "by": "Palpatine"
+  },
+  {
+   "text": "So this is how liberty dies... with thunderous applause.",
+   "by": "Padme Amidala"
+  },
+  {
+   "text": "I've got a bad feeling about this.",
+   "by": "Everyone, eventually"
+  },
+  {
+   "text": "May the Force be with you."
+  },
+  {
+   "text": "Strike me down and I will become more powerful than you could possibly imagine.",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "Yeah, I'm responsible these days. It's the price you pay for being successful.",
+   "by": "Lando Calrissian"
+  },
+  {
+   "text": "Many of the truths that we cling to depend on our point of view.",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "Reality doesn't care if you believe it.",
+   "by": "Boba Fett"
+  },
+  {
+   "text": "You can't stop the change, any more than you can stop the suns from setting.",
+   "by": "Shmi Skywalker"
+  },
+  {
+   "text": "The ability to speak does not make you intelligent.",
+   "by": "Qui-Gon Jinn"
+  },
+  {
+   "text": "Your focus determines your reality.",
+   "by": "Qui-Gon Jinn"
+  },
+  {
+   "text": "Lesson one from this experience: Realize how much you don't know. Lesson two: Make sure to learn from lesson one."
+  },
+  {
+   "text": "Sometimes we must let go of our pride and do what is requested of us.",
+   "by": "Padmé Amidala"
+  },
+  {
+   "text": "Who I am is not important, my message is.",
+   "by": "Darth Revan"
+  },
+  {
+   "text": "Advice: Any organic who lives within their means suffers from a lack of imagination.",
+   "by": "HK-47"
+  },
+  {
+   "text": "To be united by hatred is a fragile alliance at best.",
+   "by": "Kreia"
+  },
+  {
+   "text": "The bigger the galaxy, the sweeter the homecoming.",
+   "by": "Corellian proverb"
+  },
+  {
+   "text": "Easy is the path to wisdom for those only not blinded by themselves.",
+   "by": "Broadside"
+  },
+  {
+   "text": "It's every citizen's duty to challenge their leaders, to keep them honest, and hold them accountable if they're not."
+  },
+  {
+   "text": "Sometimes it takes courage to stick to one's beliefs, young Padawan.",
+   "by": "Aayla Secura"
+  },
+  {
+   "text": "Rule 23: Never pull sentry duty on an empty stomach.",
+   "by": "Scorch"
+  },
+  {
+   "text": "The winding path to peace is always a worthy one, regardless of how many turns it takes.",
+   "by": "The Clone Wars"
+  },
+  {
+   "text": "Nobody cares who your father was, only the father you'll be.",
+   "by": "Mandalorian proverb"
+  },
+  {
+   "text": "Sometimes to heal, you must first hurt.",
+   "by": "Cilghal"
+  },
+  {
+   "text": "If you define yourself by your power to take life, your desire to dominate, to possess, then you have nothing.",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "The belonging you seek is not behind you; it is ahead.",
+   "by": "Maz Kanata"
+  },
+  {
+   "text": "As long as there's light, we've got a chance.",
+   "by": "Poe Dameron"
+  },
+  {
+   "text": "I know how to run without you holding my hand!",
+   "by": "Rey"
+  },
+  {
+   "text": "Let the past die. Kill it if you have to.",
+   "by": "Kylo Ren"
+  },
+  {
+   "text": "You're not the only one who lost everything. Some of us just decided to do something about it.",
+   "by": "Cassian Andor"
+  },
+  {
+   "text": "A tyrant can make anything seem to be 'the will of the people.'",
+   "by": "Senator Leia Organa"
+  },
+  {
+   "text": "Good intentions aren't enough. They're not meaningless, but that's where we have to start, not where we end."
+  },
+  {
+   "text": "Authority can be given, but leadership must be earned.",
+   "by": "Queen Breha Organa"
+  },
+  {
+   "text": "That's how we're gonna win. Not fighting what we hate, saving what we love.",
+   "by": "Rose Tico"
+  },
+  {
+   "text": "No one's ever really gone.",
+   "by": "Luke Skywalker"
+  },
+  {
+   "text": "Soon I'll be dead, and you with me."
+  },
+  {
+   "text": "I don't like you either.",
+   "by": "Dr. Evazan"
+  },
+  {
+   "text": "Hello, what have we here?",
+   "by": "Lando Calrissian"
+  },
+  {
+   "text": "This party's over.",
+   "by": "Mace Windu"
+  },
+  {
+   "text": "Into the garbage chute, flyboy!",
+   "by": "Leia"
+  },
+  {
+   "text": "I am not a committee!"
+  },
+  {
+   "text": "Evacuate? In our moment of triumph? I think you overestimate their chances.",
+   "by": "Grand Moff Tarkin"
+  },
+  {
+   "text": "Boring conversation anyway.",
+   "by": "Han Solo"
+  },
+  {
+   "text": "You were right about one thing, master. The negotiations were short.",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "Now, young Skywalker... you will die.",
+   "by": "Emperor Palpatine"
+  },
+  {
+   "text": "You weak-minded fool!",
+   "by": "Jabba the Hutt"
+  },
+  {
+   "text": "you'll be malfunctioning in a day you near-sighted scrap pile.",
+   "by": "C-3PO"
+  },
+  {
+   "text": "Would somebody get this big walking carpet out of my way?!",
+   "by": "Leia"
+  },
+  {
+   "text": "And I thought they smelled bad on the outside!",
+   "by": "Han Solo"
+  },
+  {
+   "text": "Look at the size of that thing!",
+   "by": "Wedge Antilles"
+  },
+  {
+   "text": "Wipe them out. All of them.",
+   "by": "Darth Sidious"
+  },
+  {
+   "text": "I'm programmed for etiquette, not destruction!",
+   "by": "C-3PO"
+  },
+  {
+   "text": "There's an awful lot of moisture in here.",
+   "by": "Leia"
+  },
+  {
+   "text": "What a piece of junk!",
+   "by": "Luke Skywalker"
+  },
+  {
+   "text": "She may not look like much, but she's got it where it counts, kid.",
+   "by": "Han Solo"
+  },
+  {
+   "text": "You're gonna die here, you know. Convenient."
+  },
+  {
+   "text": "This is where the fun begins.",
+   "by": "Han Solo"
+  },
+  {
+   "text": "I'm not really interested in your opinion, Threepio."
+  },
+  {
+   "text": "When I left you, I was but the learner; now I am the master.",
+   "by": "Darth Vader"
+  },
+  {
+   "text": "Mos Eisley spaceport. You will never find a more wretched hive of scum and villainy.",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "There's always a bigger fish.",
+   "by": "Qui-Gon Jinn"
+  },
+  {
+   "text": "You may dispense with the pleasantries, Commander. I am here to put you back on schedule.",
+   "by": "Darth Vader"
+  },
+  {
+   "text": "Apology accepted, Captain Needa.",
+   "by": "Darth Vader"
+  },
+  {
+   "text": "Shut him up or shut him down.",
+   "by": "Han Solo"
+  },
+  {
+   "text": "Yes or no will do."
+  },
+  {
+   "text": "It's against my programming to impersonate a deity.",
+   "by": "C-3PO"
+  },
+  {
+   "text": "He is as clumsy as he is stupid!"
+  },
+  {
+   "text": "A certain point of view?!",
+   "by": "Luke Skywalker"
+  },
+  {
+   "text": "Watch this!"
+  },
+  {
+   "text": "Watch your mouth kid, or you'll find yourself floating home.",
+   "by": "Han Solo"
+  },
+  {
+   "text": "He's the brains, sweetheart!",
+   "by": "Han Solo"
+  },
+  {
+   "text": "You came in that thing? You're braver than I thought.",
+   "by": "Leia"
+  },
+  {
+   "text": "Why do I get the feeling you're going to be the death of me?",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "I don't care what you smell!",
+   "by": "Han Solo"
+  },
+  {
+   "text": "I care.",
+   "by": "Luke Skywalker"
+  },
+  {
+   "text": "For a mechanic, you seem to do an incessant amount of thinking."
+  },
+  {
+   "text": "General Grievous, you're shorter than I expected."
+  },
+  {
+   "text": "This is madness."
+  },
+  {
+   "text": "Another happy landing.",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "I don't know. Fly casual.",
+   "by": "Han Solo"
+  },
+  {
+   "text": "Traveling through hyperspace ain't like dusting crops, boy.",
+   "by": "Han Solo"
+  },
+  {
+   "text": "Poodoo!"
+  },
+  {
+   "text": "But I was going into Tosche Station to pick up some power converters!",
+   "by": "Luke Skywalker"
+  },
+  {
+   "text": "It's worse."
+  },
+  {
+   "text": "Sorry about the mess...",
+   "by": "Han Solo"
+  },
+  {
+   "text": "Are you an angel?",
+   "by": "Anakin Skywalker"
+  },
+  {
+   "text": "The Emperor is not as forgiving as I am.",
+   "by": "Darth Vader"
+  },
+  {
+   "text": "This is such a drag.",
+   "by": "C-3PO"
+  },
+  {
+   "text": "Oh, this is going to be easy."
+  },
+  {
+   "text": "Would it help if I got out and pushed?!!",
+   "by": "Leia"
+  },
+  {
+   "text": "How rude!",
+   "by": "C-3PO"
+  },
+  {
+   "text": "Don't do that again."
+  },
+  {
+   "text": "R2-D2, you know better than to trust a strange computer!",
+   "by": "C-3PO"
+  },
+  {
+   "text": "I don't care what universe you're from, that's gotta hurt."
+  },
+  {
+   "text": "Back door, huh? Good idea!",
+   "by": "Han Solo"
+  },
+  {
+   "text": "If this is a consular ship, where is the ambassador?",
+   "by": "Darth Vader"
+  },
+  {
+   "text": "Patience, my blue friend.",
+   "by": "Qui-Gon Jinn"
+  },
+  {
+   "text": "I'm glad you're here to tell us these things.",
+   "by": "Han Solo"
+  },
+  {
+   "text": "I recognized your foul stench when I was brought on board.",
+   "by": "Leia"
+  },
+  {
+   "text": "Bounty hunters! We don't need their scum.",
+   "by": "Admiral Piett"
+  },
+  {
+   "text": "Why do I get the feeling that we've picked up another pathetic life form?",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "Don't call me a mindless philosopher, you overweight glob of grease.",
+   "by": "C-3PO"
+  },
+  {
+   "text": "Process them."
+  },
+  {
+   "text": "Great, kid. Don't get cocky",
+   "by": "Han Solo"
+  },
+  {
+   "text": "Pull up! All craft, pull up!",
+   "by": "Lando Calrissian"
+  },
+  {
+   "text": "Why you stuck-up, half-witted, scruffy-looking nerf-herder!",
+   "by": "Leia"
+  },
+  {
+   "text": "You just watch yourself.",
+   "by": "Dr. Evazan"
+  },
+  {
+   "text": "When 900 years old, you reach... Look as good, you will not.",
+   "by": "Yoda"
+  },
+  {
+   "text": "Mmm. Lost a planet, Master Obi-Wan has. How embarrassing.",
+   "by": "Yoda"
+  },
+  {
+   "text": "No reward is worth this.",
+   "by": "Han Solo"
+  },
+  {
+   "text": "No, wait, I thought you were blind!"
+  },
+  {
+   "text": "I thought that hairy beast would be the end of me.",
+   "by": "C-3PO"
+  },
+  {
+   "text": "One thing's for sure, we're all going to be a lot thinner.",
+   "by": "Han Solo"
+  },
+  {
+   "text": "So uncivilized!",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "This is some rescue. You came in here and you didn't have a plan for getting out?",
+   "by": "Leia"
+  },
+  {
+   "text": "Not to worry. We're still flying half a ship."
+  },
+  {
+   "text": "I hate it when he does that.",
+   "by": "Obi-Wan Kenobi"
+  },
+  {
+   "text": "What have you done?! I'm BACKWARDS.",
+   "by": "C-3PO"
+  }
+ ]
+}

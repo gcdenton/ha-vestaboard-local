@@ -23,7 +23,7 @@ def write_library(hass, items=None):
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "test.json"), "w") as f:
         json.dump({"category": "test_quotes", "name": "Test quotes",
-                   "items": items or [{"text": "Do. Or do not. There is no try.", "by": "Yoda"}]}, f)
+                   "items": items or [{"text": "Test quote that ships nowhere else.", "by": "Tester"}]}, f)
 
 
 async def setup_board(hass, aioclient_mock, **settings):
@@ -102,12 +102,12 @@ async def test_entities_and_actions(hass: HomeAssistant, aioclient_mock):
     # show_next with only patterns off -> quote
     await hass.services.async_call("switch", "turn_off",
                                    {"entity_id": "switch.vestaboard_category_abstract_patterns"}, blocking=True)
-    r = await hass.services.async_call(DOMAIN, "show_next", {"force": True}, blocking=True, return_response=True)
+    r = await hass.services.async_call(DOMAIN, "show_next", {"force": True, "categories": ["test_quotes"]}, blocking=True, return_response=True)
     assert r["category"] == "test_quotes"
 
     # add_to_library dedupes and writes to the user folder
     r = await hass.services.async_call(DOMAIN, "add_to_library",
-                                       {"category": "test_quotes", "items": "New line here | Me\nDo. Or do not. There is no try."},
+                                       {"category": "test_quotes", "items": "New line here | Me\nTest quote that ships nowhere else."},
                                        blocking=True, return_response=True)
     assert r["added"] == 1 and r["rejected"][0]["reason"] == "duplicate"
     assert os.path.exists(hass.config.path("vestaboard", "library", "generated_test_quotes.json"))
@@ -155,6 +155,7 @@ async def test_rotation_tick_quiet_and_away(hass: HomeAssistant, aioclient_mock,
 async def test_claude_refill(hass: HomeAssistant, aioclient_mock):
     from homeassistant.core import SupportsResponse
     entry, board = await setup_board(hass, aioclient_mock)
+    before = len(board.library.items["shower_thoughts"])
     seen = {}
 
     async def fake_generate(call):
@@ -166,7 +167,7 @@ async def test_claude_refill(hass: HomeAssistant, aioclient_mock):
     await hass.services.async_call("button", "press",
                                    {"entity_id": "button.vestaboard_ask_claude_for_new_content"}, blocking=True)
     assert len(seen["calls"]) == 3
-    assert len(board.library.items["shower_thoughts"]) == 2
+    assert len(board.library.items["shower_thoughts"]) == before + 2
     assert "22 characters wide" in seen["calls"][0]["instructions"]
 
 

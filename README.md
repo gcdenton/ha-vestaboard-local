@@ -1,0 +1,152 @@
+# Vestaboard Local for Home Assistant
+
+Run a Vestaboard from Home Assistant over its **Local API**, with no Vestaboard+ subscription:
+a rotating library of quotes, generated color patterns, flap transitions, quiet hours, an away
+mode, smart-home messages (now playing, welcome home, good morning) and, optionally, fresh
+content written by Claude.
+
+> Personal project, shared with family. It isn't supported and isn't listed in HACS.
+
+## What you need
+
+- Home Assistant 2025.8 or newer, with [HACS](https://hacs.xyz)
+- A Vestaboard **Flagship** with Local API access. Request it from Vestaboard; they email you an
+  **enablement token**. (Vestaboard doesn't document the Local API for the Note.)
+- The board on a **fixed IP address**: set a DHCP reservation in your router.
+
+## Install
+
+1. **HACS → ⋮ (top right) → Custom repositories.** Add
+   `https://github.com/gcdenton/ha-vestaboard-local` with type **Integration**.
+2. Search HACS for **Vestaboard Local** → **Download**.
+3. Restart Home Assistant (**Settings → System → ⏻ → Restart Home Assistant**).
+4. **Settings → Devices & services → Add integration → Vestaboard Local.**
+   - **IP address:** the board's fixed IP.
+   - **Enablement token:** paste the code from Vestaboard's email. Home Assistant trades it for
+     the permanent API key; the token only works once.
+   - Already have the API key? Leave the token empty and paste the key instead.
+
+The board starts rotating within a minute. Everything else is on the **Vestaboard** device page.
+
+Updates appear in HACS like any other integration.
+
+## The device page
+
+| Entity | What it does |
+|---|---|
+| Rotation | Turns the automatic rotation on or off |
+| Minutes between messages | How often the rotation changes the board |
+| Quiet hours start / end | No rotation in between. The board says "Good night", then goes blank. |
+| Category: … | One switch per content category, plus *Abstract patterns* |
+| Transition | Instant, Mix it up, Wave, Drift, Curtain, Rows, Diagonal, Random tiles |
+| Transition step delay / columns per step | Animation speed |
+| Pause when nobody's home | Uses `zone.home`. The first person back gets a new message. |
+| Blank when nobody's home | Clears the board 5 minutes after everyone leaves |
+| Good night message | Show "Good night" for 10 minutes before quiet hours blank the board |
+| Weekly Claude refill | Sunday ~3 AM, Claude writes new shower thoughts, motivational and leadership lines |
+| Next message / Clear / Ask Claude for new content | Buttons |
+| Current message | What's on the board, with a text preview |
+
+## Smart messages (blueprints)
+
+Click to import, then **Create automation** from the blueprint and pick your devices:
+
+- **Now playing** — song and artist while a speaker plays, back to the rotation when it stops:
+  [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fgcdenton%2Fha-vestaboard-local%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fvestaboard_local%2Fnow_playing.yaml)
+- **Welcome home** — greets people by name:
+  [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fgcdenton%2Fha-vestaboard-local%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fvestaboard_local%2Fwelcome_home.yaml)
+- **Good morning** — date and forecast, or a note written by Claude:
+  [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fgcdenton%2Fha-vestaboard-local%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fvestaboard_local%2Fgood_morning.yaml)
+
+All three skip quiet hours, and nobody-home times if *Pause when nobody's home* is on.
+
+## Claude (optional)
+
+1. Get an API key at [console.anthropic.com](https://console.anthropic.com) (billed separately
+   from a Claude subscription; this uses pennies a month).
+2. **Settings → Devices & services → Add integration → Anthropic.**
+3. Make it the default AI Task (**Settings → System → General**), or pick it in
+   **Vestaboard Local → Configure**.
+4. Press **Ask Claude for new content** to try it, then turn on **Weekly Claude refill**.
+
+Claude only writes original, unattributed lines. It's never asked for real quotes from people,
+films or comics, because it can misremember them.
+
+## Content
+
+Bundled categories: Motivational, Leadership, Star Wars, Calvin and Hobbes, Shower thoughts,
+Architecture & design, plus 12 generated pattern styles. Nothing repeats until a category runs out.
+
+Add your own with **Developer tools → Actions → Vestaboard Local: Add to library**, one per line
+as `text | attribution`. Duplicates and lines too long for the board are rejected. Your
+additions (and Claude's) are saved in `/config/vestaboard/library/` and survive updates. A new
+category gets its own switch after a restart.
+
+## Actions
+
+| Action | |
+|---|---|
+| `vestaboard_local.send_text` | Word-wrapped, centered text. `{red}`, `{blue}`… or `{63}` for color tiles. `duration` makes it temporary; `only_when_active` skips quiet hours/away. |
+| `vestaboard_local.show_next` | Next rotation item (`force` replaces a temporary message) |
+| `vestaboard_local.show_pattern` | A pattern, random or by `style` |
+| `vestaboard_local.send_codes` | A raw 6×22 grid of character codes |
+| `vestaboard_local.end_temporary` | Put the previous message back now (optional `match`) |
+| `vestaboard_local.generate_content` | Ask Claude for new content |
+| `vestaboard_local.add_to_library` / `reload_library` | Manage content |
+| `vestaboard_local.set_transition`, `restore`, `clear` | |
+
+Display actions also take `transition`, `step_interval_ms` and `step_size`.
+
+## Dashboard card
+
+```yaml
+type: entities
+title: Vestaboard
+entities:
+  - sensor.vestaboard_current_message
+  - switch.vestaboard_rotation
+  - number.vestaboard_minutes_between_messages
+  - time.vestaboard_quiet_hours_start
+  - time.vestaboard_quiet_hours_end
+  - select.vestaboard_transition
+  - type: section
+    label: Categories
+  - switch.vestaboard_category_motivational
+  - switch.vestaboard_category_leadership
+  - switch.vestaboard_category_shower_thoughts
+  - switch.vestaboard_category_star_wars
+  - switch.vestaboard_category_calvin_and_hobbes
+  - switch.vestaboard_category_architecture_design
+  - switch.vestaboard_category_abstract_patterns
+  - type: section
+    label: Away & Claude
+  - switch.vestaboard_pause_when_nobody_s_home
+  - switch.vestaboard_blank_when_nobody_s_home
+  - switch.vestaboard_weekly_claude_refill
+  - button.vestaboard_next_message
+  - button.vestaboard_ask_claude_for_new_content
+```
+
+## Upgrading from the YAML kit (v0.1)
+
+If you ran the earlier copy-the-files version:
+
+1. Copy your API key from `secrets.yaml` (`vestaboard_local_api_key`).
+2. Move these out of `/config/packages/` (keep a backup elsewhere): `vestaboard.yaml`,
+   `vestaboard_transitions.yaml`, `vestaboard_presence.yaml`, `vestaboard_context.yaml`,
+   `vestaboard_claude.yaml`. The integration now does all of it.
+3. Install from HACS (above). It replaces `custom_components/vestaboard_local`.
+4. Restart, then **Add integration → Vestaboard Local** with the IP and **API key**.
+5. Set quiet hours, interval and transition on the device page; import the blueprints.
+6. Your `/config/vestaboard/library/` (including Claude's additions) and history are used as-is.
+7. Update your dashboard card (entity names changed; see above).
+
+If the old `vestaboard_local:` YAML block is still present, it's imported once and a repair
+reminds you to remove it.
+
+## Development
+
+```bash
+pip install pytest-homeassistant-custom-component
+python3 -m pytest -q
+```

@@ -1,0 +1,5 @@
+{
+  "name": "Vestaboard Local",
+  "render_readme": true,
+  "homeassistant": "2025.8.0"
+}

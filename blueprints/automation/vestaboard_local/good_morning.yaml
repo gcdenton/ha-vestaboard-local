@@ -1,0 +1,86 @@
+blueprint:
+  name: Vestaboard - good morning
+  description: >-
+    A morning card with the date and the day's forecast, or a short note written by Claude
+    from the same forecast. Set the time to (or after) your quiet-hours end; it's skipped
+    during quiet hours and when nobody's home.
+  domain: automation
+  source_url: https://github.com/gcdenton/ha-vestaboard-local/blob/main/blueprints/automation/vestaboard_local/good_morning.yaml
+  input:
+    at:
+      name: Time
+      default: "06:30:00"
+      selector:
+        time:
+    weather:
+      name: Weather
+      selector:
+        entity:
+          domain: weather
+    use_claude:
+      name: Let Claude write it
+      description: Needs the Anthropic integration set as Home Assistant's default AI Task.
+      default: false
+      selector:
+        boolean:
+    minutes:
+      name: Show it for
+      default: 90
+      selector:
+        number: { min: 5, max: 240, unit_of_measurement: min }
+
+mode: single
+triggers:
+  - trigger: time
+    at: !input at
+variables:
+  w: !input weather
+  use_claude: !input use_claude
+  minutes: !input minutes
+actions:
+  - action: weather.get_forecasts
+    target:
+      entity_id: !input weather
+    data:
+      type: daily
+    response_variable: fc
+  - variables:
+      today: "{{ fc[w].forecast[0] }}"
+      cond: >
+        {{ {'clear-night':'clear','partlycloudy':'partly cloudy','lightning-rainy':'storms',
+            'snowy-rainy':'sleet','windy-variant':'windy','exceptional':'unusual'}
+           .get(states(w), states(w)) }}
+  - if:
+      - condition: template
+        value_template: "{{ use_claude }}"
+    then:
+      - action: ai_task.generate_data
+        data:
+          task_name: vestaboard morning note
+          instructions: |-
+            Write a cheerful good-morning note for a split-flap board in a family home.
+            Today is {{ now().strftime('%A, %B %-d') }}.
+            Current weather: {{ cond }}, {{ state_attr(w, 'temperature') }} degrees.
+            Today's forecast: {{ today | tojson }}
+
+            Rules: at most 5 lines, each line at most 22 characters. Mention the high/low
+            and anything worth preparing for (rain, wind, cold). One light touch of humor.
+            Only letters, numbers, spaces and . , ' ! ? - : ; ( ) & / % and the degree sign.
+            Output just the lines.
+        response_variable: note
+      - action: vestaboard_local.send_text
+        data:
+          only_when_active: true
+          duration: "{{ (minutes | int(90)) * 60 }}"
+          text: "{{ note.data }}"
+    else:
+      - action: vestaboard_local.send_text
+        data:
+          only_when_active: true
+          duration: "{{ (minutes | int(90)) * 60 }}"
+          text: |-
+            {orange} GOOD MORNING {orange}
+            {{ now().strftime('%A %b') }} {{ now().day }}
+
+            {{ cond }}, now {{ state_attr(w, 'temperature') | round(0) | int }}°
+            High {{ today.temperature | round(0) | int }}° / Low {{ today.templow | round(0) | int }}°

@@ -1,0 +1,72 @@
+blueprint:
+  name: Vestaboard - now playing
+  description: >-
+    Shows the song and artist on the Vestaboard while a media player is playing, for the
+    length of the song. When the music stops, the board goes back to the rotation.
+    Skipped during quiet hours and (if that setting is on) when nobody's home.
+  domain: automation
+  source_url: https://github.com/gcdenton/ha-vestaboard-local/blob/main/blueprints/automation/vestaboard_local/now_playing.yaml
+  input:
+    player:
+      name: Media player
+      description: The speaker near the board (e.g. your WiiM or Sonos).
+      selector:
+        entity:
+          domain: media_player
+    stop_delay:
+      name: Back to the rotation after the music has stopped for
+      default: 30
+      selector:
+        number: { min: 5, max: 600, unit_of_measurement: s }
+    max_seconds:
+      name: Show each song for at most
+      description: 0 = the whole song.
+      default: 0
+      selector:
+        number: { min: 0, max: 3600, step: 15, unit_of_measurement: s }
+
+mode: restart
+triggers:
+  - trigger: state
+    entity_id: !input player
+    attribute: media_title
+    id: song
+  - trigger: state
+    entity_id: !input player
+    from: playing
+    for:
+      seconds: !input stop_delay
+    id: stopped
+variables:
+  max_seconds: !input max_seconds
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: song
+          - condition: template
+            value_template: >
+              {{ trigger.to_state.state == 'playing'
+                 and trigger.to_state.attributes.media_title not in [none, ''] }}
+        sequence:
+          - action: vestaboard_local.send_text
+            data:
+              only_when_active: true
+              duration: >
+                {% set song = trigger.to_state.attributes.media_duration | int(240) + 5 %}
+                {% set limit = max_seconds | int(0) %}
+                {% set d = [song, limit] | min if limit > 0 else song %}
+                {{ [[d, 30] | max, 3600] | min }}
+              text: |-
+                {violet}{blue}{green} NOW PLAYING {green}{blue}{violet}
+
+                {{ trigger.to_state.attributes.media_title
+                   | regex_replace('(?i)\\s*[-(\\[][^-(\\[]*(remaster|version|edit|mono|stereo|deluxe)[^)\\]]*[)\\]]?\\s*$', '') }}
+                {{ trigger.to_state.attributes.media_artist | default('') }}
+      - conditions:
+          - condition: trigger
+            id: stopped
+        sequence:
+          - action: vestaboard_local.end_temporary
+            data:
+              match: NOW PLAYING

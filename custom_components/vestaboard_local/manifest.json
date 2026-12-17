@@ -1,0 +1,13 @@
+{
+  "domain": "vestaboard_local",
+  "name": "Vestaboard Local",
+  "codeowners": ["@gcdenton"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/gcdenton/ha-vestaboard-local",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.2.0"
+}

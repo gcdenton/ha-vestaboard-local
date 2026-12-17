@@ -1,0 +1,287 @@
+send_text:
+  name: Send text
+  description: Lay out text (word-wrapped, centered) and show it. Use {red}, {blue}… or {63} for color tiles, and
+    line breaks to force new lines.
+  fields:
+    text:
+      required: true
+      example: Welcome home!
+      selector:
+        text:
+          multiline: true
+    by:
+      description: Optional attribution shown on the last line.
+      selector:
+        text: null
+    align:
+      default: center
+      selector:
+        select:
+          options:
+          - center
+          - left
+    valign:
+      default: middle
+      selector:
+        select:
+          options:
+          - middle
+          - top
+    duration:
+      description: Seconds to show it before going back to the previous message. Leave empty to keep it up.
+      selector:
+        number:
+          min: 5
+          max: 86400
+          unit_of_measurement: s
+    only_when_active:
+      description: Skip it during quiet hours, or when nobody's home and "Pause when nobody's home" is on.
+      default: false
+      selector:
+        boolean: null
+    transition:
+      description: Flap animation for this message. Leave empty to use the Transition setting.
+      selector:
+        select:
+          options:
+          - none
+          - mix
+          - column
+          - reverse-column
+          - edges-to-center
+          - row
+          - diagonal
+          - random
+    step_interval_ms:
+      description: Milliseconds between animation steps (0 = as fast as possible).
+      selector:
+        number:
+          min: 0
+          max: 10000
+          step: 50
+          unit_of_measurement: ms
+    step_size:
+      description: How many columns/rows flip at once.
+      selector:
+        number:
+          min: 1
+          max: 22
+send_codes:
+  name: Send raw character codes
+  description: Send a full grid of Vestaboard character codes (6x22 Flagship, 3x15 Note).
+  fields:
+    codes:
+      required: true
+      selector:
+        object: null
+    duration:
+      description: Seconds to show it before going back to the previous message. Leave empty to keep it up.
+      selector:
+        number:
+          min: 5
+          max: 86400
+          unit_of_measurement: s
+    only_when_active:
+      description: Skip it during quiet hours, or when nobody's home and "Pause when nobody's home" is on.
+      default: false
+      selector:
+        boolean: null
+    transition:
+      description: Flap animation for this message. Leave empty to use the Transition setting.
+      selector:
+        select:
+          options:
+          - none
+          - mix
+          - column
+          - reverse-column
+          - edges-to-center
+          - row
+          - diagonal
+          - random
+    step_interval_ms:
+      description: Milliseconds between animation steps (0 = as fast as possible).
+      selector:
+        number:
+          min: 0
+          max: 10000
+          step: 50
+          unit_of_measurement: ms
+    step_size:
+      description: How many columns/rows flip at once.
+      selector:
+        number:
+          min: 1
+          max: 22
+show_pattern:
+  name: Show abstract pattern
+  fields:
+    style:
+      description: Leave empty for a random style.
+      selector:
+        select:
+          options:
+          - rainbow_diagonal
+          - stripes
+          - checker
+          - confetti
+          - sunset
+          - waves
+          - concentric
+          - mondrian
+          - rain
+          - skyline
+          - bricks
+          - ombre
+    duration:
+      description: Seconds to show it before going back to the previous message. Leave empty to keep it up.
+      selector:
+        number:
+          min: 5
+          max: 86400
+          unit_of_measurement: s
+    only_when_active:
+      description: Skip it during quiet hours, or when nobody's home and "Pause when nobody's home" is on.
+      default: false
+      selector:
+        boolean: null
+    transition:
+      description: Flap animation for this message. Leave empty to use the Transition setting.
+      selector:
+        select:
+          options:
+          - none
+          - mix
+          - column
+          - reverse-column
+          - edges-to-center
+          - row
+          - diagonal
+          - random
+    step_interval_ms:
+      description: Milliseconds between animation steps (0 = as fast as possible).
+      selector:
+        number:
+          min: 0
+          max: 10000
+          step: 50
+          unit_of_measurement: ms
+    step_size:
+      description: How many columns/rows flip at once.
+      selector:
+        number:
+          min: 1
+          max: 22
+show_next:
+  name: Show next rotation item
+  description: Show a not-recently-shown item from the enabled categories (or the ones listed). Skipped while a
+    temporary message is up unless force is on.
+  fields:
+    categories:
+      description: Optional list, e.g. ["star_wars", "patterns"]. Leave empty to use the category switches.
+      selector:
+        object: null
+    force:
+      default: false
+      selector:
+        boolean: null
+    transition:
+      description: Flap animation for this message. Leave empty to use the Transition setting.
+      selector:
+        select:
+          options:
+          - none
+          - mix
+          - column
+          - reverse-column
+          - edges-to-center
+          - row
+          - diagonal
+          - random
+    step_interval_ms:
+      description: Milliseconds between animation steps (0 = as fast as possible).
+      selector:
+        number:
+          min: 0
+          max: 10000
+          step: 50
+          unit_of_measurement: ms
+    step_size:
+      description: How many columns/rows flip at once.
+      selector:
+        number:
+          min: 1
+          max: 22
+end_temporary:
+  name: End temporary message
+  description: If a temporary message is showing, put the previous message back now.
+  fields:
+    match:
+      description: Only if the temporary message contains this text (e.g. NOW PLAYING).
+      selector:
+        text: null
+set_transition:
+  name: Set transition
+  description: Same as the Transition setting on the device page.
+  fields:
+    transition:
+      required: true
+      selector:
+        select:
+          options:
+          - none
+          - mix
+          - column
+          - reverse-column
+          - edges-to-center
+          - row
+          - diagonal
+          - random
+    step_interval_ms:
+      selector:
+        number:
+          min: 0
+          max: 10000
+          step: 50
+          unit_of_measurement: ms
+    step_size:
+      selector:
+        number:
+          min: 1
+          max: 22
+add_to_library:
+  name: Add to library
+  description: Add items, one per line, as "text | attribution". Duplicates and anything too long for the board
+    are rejected.
+  fields:
+    category:
+      required: true
+      example: shower_thoughts
+      selector:
+        text: null
+    items:
+      required: true
+      selector:
+        text:
+          multiline: true
+    source:
+      default: manual
+      selector:
+        text: null
+generate_content:
+  name: Ask Claude for new content
+  description: Claude writes original shower thoughts, motivational and leadership lines and adds them to your library.
+    Needs an AI Task (the Anthropic integration).
+  fields:
+    categories:
+      description: Optional subset, e.g. ["shower_thoughts"].
+      selector:
+        object: null
+reload_library:
+  name: Reload library
+  description: Re-read the library files after editing them.
+restore:
+  name: Restore
+  description: Re-send the last non-temporary message.
+clear:
+  name: Clear board

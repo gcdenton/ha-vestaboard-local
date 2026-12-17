@@ -1,0 +1,45 @@
+blueprint:
+  name: Vestaboard - welcome home
+  description: Greets people by name on the Vestaboard when they get home, then goes back to the rotation.
+  domain: automation
+  source_url: https://github.com/gcdenton/ha-vestaboard-local/blob/main/blueprints/automation/vestaboard_local/welcome_home.yaml
+  input:
+    people:
+      name: People
+      selector:
+        entity:
+          domain: person
+          multiple: true
+    greeting:
+      name: Greeting
+      default: WELCOME HOME
+      selector:
+        text:
+    minutes:
+      name: Show it for
+      default: 10
+      selector:
+        number: { min: 1, max: 120, unit_of_measurement: min }
+
+mode: queued
+triggers:
+  - trigger: state
+    entity_id: !input people
+    to: home
+    for:
+      minutes: 1
+conditions:
+  - condition: template
+    value_template: "{{ trigger.from_state.state not in ['unknown', 'unavailable'] }}"
+variables:
+  greeting: !input greeting
+  minutes: !input minutes
+actions:
+  - action: vestaboard_local.send_text
+    data:
+      only_when_active: true
+      duration: "{{ (minutes | int(10)) * 60 }}"
+      text: |-
+        {yellow} {{ greeting }} {yellow}
+
+        {{ trigger.to_state.name }}

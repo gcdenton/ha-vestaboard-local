@@ -1,0 +1,77 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect your Vestaboard",
+        "description": "Enter the board's IP address and EITHER the enablement token from Vestaboard's email OR an API key you already have.",
+        "data": {
+          "host": "IP address",
+          "enablement_token": "Enablement token (first-time setup)",
+          "api_key": "API key (if you already have one)",
+          "model": "Board model"
+        },
+        "data_description": {
+          "host": "The board's IP address on your network, e.g. 192.168.1.110. Give it a fixed IP in your router.",
+          "enablement_token": "The code Vestaboard emailed you after you requested Local API access. It can only be used once; Home Assistant trades it for a permanent API key.",
+          "api_key": "Only if the Local API is already enabled and you have the key. Leave the token empty in that case."
+        }
+      },
+      "reconfigure": {
+        "title": "Update Vestaboard connection",
+        "description": "Change the IP address or key. Leave both key fields empty to keep the current key.",
+        "data": {
+          "host": "IP address",
+          "enablement_token": "Enablement token (first-time setup)",
+          "api_key": "API key (if you already have one)",
+          "model": "Board model"
+        },
+        "data_description": {
+          "host": "The board's IP address on your network, e.g. 192.168.1.110. Give it a fixed IP in your router.",
+          "enablement_token": "The code Vestaboard emailed you after you requested Local API access. It can only be used once; Home Assistant trades it for a permanent API key.",
+          "api_key": "Only if the Local API is already enabled and you have the key. Leave the token empty in that case."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Couldn't reach the board at that address. Check the IP and that it's online.",
+      "invalid_auth": "The board rejected that token or key. An enablement token only works once; if it was already used, enter the API key instead.",
+      "need_credentials": "Enter the enablement token or the API key."
+    },
+    "abort": {
+      "single_instance_allowed": "A Vestaboard is already set up.",
+      "already_configured": "A Vestaboard is already set up.",
+      "reconfigure_successful": "Connection updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Vestaboard options",
+        "data": {
+          "ai_task_entity": "AI Task for Claude content",
+          "library_dir": "Your library folder",
+          "min_seconds_between_writes": "Minimum seconds between messages"
+        },
+        "data_description": {
+          "ai_task_entity": "Leave empty to use Home Assistant's default AI Task (Settings > System > General).",
+          "library_dir": "Folder inside /config for your own and Claude-written content. Updates never touch it.",
+          "min_seconds_between_writes": "Gives the flaps time to settle before the next message."
+        }
+      }
+    }
+  },
+  "selector": {
+    "model": {
+      "options": {
+        "flagship": "Flagship (6 x 22)",
+        "note": "Note (3 x 15)"
+      }
+    }
+  },
+  "issues": {
+    "yaml_deprecated": {
+      "title": "Vestaboard YAML setup is no longer needed",
+      "description": "Your Vestaboard settings were moved to Settings > Devices & services. Remove the `vestaboard_local:` block from your YAML (for example packages/vestaboard.yaml) and restart."
+    }
+  }
+}

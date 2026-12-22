@@ -35,6 +35,9 @@ Updates appear in the Marketplace like any other integration.
 
 | Entity | What it does |
 |---|---|
+| Message | Type text here and it goes to the board (also from the phone app) |
+| Message display time | How long a typed message stays up before the rotation resumes (0 = until the next rotation change) |
+| Board | A picture of what the board shows right now, for dashboards |
 | Rotation | Turns the automatic rotation on or off |
 | Minutes between messages | How often the rotation changes the board |
 | Quiet hours start / end | No rotation in between. The board says "Good night", then goes blank. |
@@ -50,16 +53,36 @@ Updates appear in the Marketplace like any other integration.
 
 ## Smart messages (blueprints)
 
-Click to import, then **Create automation** from the blueprint and pick your devices:
+Click to import, then create an automation (or script) from the blueprint and pick your devices:
 
 - **Now playing** — song and artist while a speaker plays, back to the rotation when it stops:
   [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fgcdenton%2Fha-vestaboard-local%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fvestaboard_local%2Fnow_playing.yaml)
 - **Welcome home** — greets people by name:
   [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fgcdenton%2Fha-vestaboard-local%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fvestaboard_local%2Fwelcome_home.yaml)
-- **Good morning** — date and forecast, or a note written by Claude:
+- **Good morning** — date and forecast, or a note written by Claude that can include today's
+  calendar and your commute:
   [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fgcdenton%2Fha-vestaboard-local%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fvestaboard_local%2Fgood_morning.yaml)
+- **Claude note** — now and then, Claude writes a short note about what's happening at home
+  (weather, calendar, who's home, anything you pick):
+  [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fgcdenton%2Fha-vestaboard-local%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fvestaboard_local%2Fclaude_note.yaml)
+- **Post a message** (script) — lets voice assistants and Claude put messages on the board; see
+  *Voice and Claude* below:
+  [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fgcdenton%2Fha-vestaboard-local%2Fblob%2Fmain%2Fblueprints%2Fscript%2Fvestaboard_local%2Fpost_message.yaml)
 
-All three skip quiet hours, and nobody-home times if *Pause when nobody's home* is on.
+They all skip quiet hours, and nobody-home times if *Pause when nobody's home* is on.
+
+## Voice and Claude
+
+1. Import the **Post a message** blueprint and create a script from it. Give the script a
+   description, e.g. "Show a message on the Vestaboard in the dining room."
+2. **Settings → Voice assistants → Expose**: expose that script. Exposing the Vestaboard device's
+   switches and buttons too lets them change categories, rotation and so on.
+3. If Claude is connected to Home Assistant (Model Context Protocol integration), it can now
+   post messages: "Put 'Happy birthday, Mom!' on the board until noon."
+
+Commute times for the morning note come from Home Assistant's **Waze Travel Time** (free) or
+**Google Maps Travel Time** integrations; calendars from **Google Calendar**, **Remote
+Calendar** (any iCal link) or **CalDAV**.
 
 ## Claude (optional)
 
@@ -92,7 +115,9 @@ category gets its own switch after a restart.
 | `vestaboard_local.show_pattern` | A pattern, random or by `style` |
 | `vestaboard_local.send_codes` | A raw 6×22 grid of character codes |
 | `vestaboard_local.end_temporary` | Put the previous message back now (optional `match`) |
-| `vestaboard_local.generate_content` | Ask Claude for new content |
+| `vestaboard_local.post_message` | Same as typing in the Message box (`minutes` optional) |
+| `vestaboard_local.ai_message` | Claude writes a message from your `prompt`, checked to fit the board, and shows it |
+| `vestaboard_local.generate_content` | Ask Claude for new library content |
 | `vestaboard_local.add_to_library` / `reload_library` | Manage content |
 | `vestaboard_local.set_transition`, `restore`, `clear` | |
 
@@ -101,31 +126,38 @@ Display actions also take `transition`, `step_interval_ms` and `step_size`.
 ## Dashboard card
 
 ```yaml
-type: entities
-title: Vestaboard
-entities:
-  - sensor.vestaboard_current_message
-  - switch.vestaboard_rotation
-  - number.vestaboard_minutes_between_messages
-  - time.vestaboard_quiet_hours_start
-  - time.vestaboard_quiet_hours_end
-  - select.vestaboard_transition
-  - type: section
-    label: Categories
-  - switch.vestaboard_category_motivational
-  - switch.vestaboard_category_leadership
-  - switch.vestaboard_category_shower_thoughts
-  - switch.vestaboard_category_star_wars
-  - switch.vestaboard_category_calvin_and_hobbes
-  - switch.vestaboard_category_architecture_design
-  - switch.vestaboard_category_abstract_patterns
-  - type: section
-    label: Away & Claude
-  - switch.vestaboard_pause_when_nobody_s_home
-  - switch.vestaboard_blank_when_nobody_s_home
-  - switch.vestaboard_weekly_claude_refill
-  - button.vestaboard_next_message
-  - button.vestaboard_ask_claude_for_new_content
+type: vertical-stack
+cards:
+  - type: picture-entity
+    entity: image.vestaboard_board
+    show_name: false
+    show_state: false
+  - type: entities
+    title: Vestaboard
+    entities:
+      - text.vestaboard_message
+      - number.vestaboard_message_display_time
+      - switch.vestaboard_rotation
+      - number.vestaboard_minutes_between_messages
+      - time.vestaboard_quiet_hours_start
+      - time.vestaboard_quiet_hours_end
+      - select.vestaboard_transition
+      - type: section
+        label: Categories
+      - switch.vestaboard_category_motivational
+      - switch.vestaboard_category_leadership
+      - switch.vestaboard_category_shower_thoughts
+      - switch.vestaboard_category_star_wars
+      - switch.vestaboard_category_calvin_and_hobbes
+      - switch.vestaboard_category_architecture_design
+      - switch.vestaboard_category_abstract_patterns
+      - type: section
+        label: Away & Claude
+      - switch.vestaboard_pause_when_nobody_s_home
+      - switch.vestaboard_blank_when_nobody_s_home
+      - switch.vestaboard_weekly_claude_refill
+      - button.vestaboard_next_message
+      - button.vestaboard_ask_claude_for_new_content
 ```
 
 ## Upgrading from the YAML kit (v0.1)
@@ -153,3 +185,12 @@ reminds you to remove it.
 pip install pytest-homeassistant-custom-component
 python3 -m pytest -q
 ```
+
+## Updating
+
+When a new version is published, the Marketplace shows it within a few hours (or open
+**Vestaboard Local** in the Marketplace and choose **⋮ → Update information**). Then
+**Settings → Updates → Vestaboard Local → Install**, and restart Home Assistant.
+
+Blueprints don't update by themselves: to get a newer version of one you already use, open
+**Settings → Automations & scenes → Blueprints**, then **⋮ → Re-import blueprint**.

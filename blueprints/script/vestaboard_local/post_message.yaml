@@ -1,0 +1,37 @@
+blueprint:
+  name: Vestaboard - post a message
+  description: >-
+    A script that puts a message on the Vestaboard. Create a script from this blueprint, give it a
+    description such as "Show a message on the Vestaboard in the dining room", and expose it to
+    Assist (Settings > Voice assistants > Expose). Then voice assistants and Claude (through Home
+    Assistant's MCP connection) can post messages for you.
+  domain: script
+  source_url: https://github.com/gcdenton/ha-vestaboard-local/blob/main/blueprints/script/vestaboard_local/post_message.yaml
+  input: {}
+
+mode: queued
+fields:
+  message:
+    name: Message
+    description: >-
+      The text to show. The board has 6 lines of 22 characters; longer text is cut off.
+      Use a new line to force a line break.
+    required: true
+    selector:
+      text:
+        multiline: true
+  minutes:
+    name: Minutes
+    description: >-
+      How long to show it before the board goes back to its rotation. 0 keeps it until the
+      rotation moves on. Leave it out to use the board's Message display time setting.
+    selector:
+      number:
+        min: 0
+        max: 1440
+        unit_of_measurement: min
+sequence:
+  - action: vestaboard_local.post_message
+    data:
+      message: "{{ message }}"
+      minutes: "{{ minutes | default(none) }}"

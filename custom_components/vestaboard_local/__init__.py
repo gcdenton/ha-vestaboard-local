@@ -22,7 +22,7 @@ from .patterns import STYLES
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.SENSOR, Platform.SWITCH, Platform.NUMBER, Platform.SELECT,
-             Platform.TIME, Platform.BUTTON]
+             Platform.TIME, Platform.BUTTON, Platform.TEXT, Platform.IMAGE]
 
 # Old YAML setups (`vestaboard_local:` in configuration.yaml / packages) are imported once.
 CONFIG_SCHEMA = vol.Schema(
@@ -83,6 +83,17 @@ SCHEMAS = {
         vol.Required("items"): cv.string,
         vol.Optional("source", default="manual"): cv.string,
     }),
+    "post_message": vol.Schema({
+        vol.Required("message"): cv.string,
+        vol.Optional("minutes"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0, max=1440))),
+    }),
+    "ai_message": vol.Schema({
+        vol.Required("prompt"): cv.string,
+        vol.Optional("duration"): vol.Any(None, DURATION),
+        vol.Optional("show", default=True): cv.boolean,
+        vol.Optional("skip_if_busy", default=False): cv.boolean,
+        **ONLY_ACTIVE, **ANIM_FIELDS,
+    }),
     "generate_content": vol.Schema({
         vol.Optional("categories"): vol.All(cv.ensure_list, [cv.string]),
     }),
@@ -115,6 +126,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         name = call.service
         if d.get("only_when_active") and not board.should_be_active():
             return {"skipped": "quiet hours or nobody home"} if call.return_response else None
+        if d.get("skip_if_busy") and board.temporary_active:
+            return {"skipped": "another temporary message is showing"} if call.return_response else None
         result = None
         if name == "send_text":
             await board.send_text(d["text"], d.get("by"), d["align"], d["valign"], d.get("duration"), d)
@@ -134,6 +147,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             result = await hass.async_add_executor_job(
                 board.library.add, d["category"], parse_lines(d["items"]), d["source"],
                 board.rows, board.cols)
+        elif name == "post_message":
+            await board.post_message(d["message"], d.get("minutes"))
+        elif name == "ai_message":
+            result = {"text": await board.async_ai_message(d["prompt"], d.get("duration"), d, d["show"])}
         elif name == "generate_content":
             result = await board.async_generate_content(d.get("categories"))
         elif name == "end_temporary":

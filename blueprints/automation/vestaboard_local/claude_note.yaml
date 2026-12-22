@@ -1,0 +1,101 @@
+blueprint:
+  name: Vestaboard - Claude note
+  description: >-
+    Now and then, Claude writes a short note for the board about what's going on at home: the
+    weather, today's calendar, who's home, and any devices you pick (the snow day, the oven that's
+    preheating, the guests arriving). Runs at most once an hour, by chance, outside quiet hours and
+    never over another temporary message.
+  domain: automation
+  source_url: https://github.com/gcdenton/ha-vestaboard-local/blob/main/blueprints/automation/vestaboard_local/claude_note.yaml
+  input:
+    chance:
+      name: Chance each hour
+      description: 25% means roughly one note every four hours.
+      default: 25
+      selector:
+        number: { min: 5, max: 100, step: 5, unit_of_measurement: "%" }
+    weather:
+      name: Weather (optional)
+      default: []
+      selector:
+        entity:
+          domain: weather
+          multiple: true
+    calendars:
+      name: Calendars (optional)
+      default: []
+      selector:
+        entity:
+          domain: calendar
+          multiple: true
+    things:
+      name: Other things Claude may mention (optional)
+      description: People, sensors, appliances, media players… Their current state is passed along.
+      default: []
+      selector:
+        entity:
+          multiple: true
+    tone:
+      name: Tone
+      default: warm and a little funny, never sappy
+      selector:
+        text:
+    minutes:
+      name: Show it for
+      default: 20
+      selector:
+        number: { min: 5, max: 240, unit_of_measurement: min }
+
+mode: single
+triggers:
+  - trigger: time_pattern
+    minutes: 7
+conditions:
+  - condition: template
+    value_template: "{{ range(100) | random < (chance | int(25)) }}"
+variables:
+  chance: !input chance
+  weather: !input weather
+  calendars: !input calendars
+  things: !input things
+  tone: !input tone
+  minutes: !input minutes
+  agenda: ""
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ calendars | length > 0 }}"
+    then:
+      - action: calendar.get_events
+        target:
+          entity_id: "{{ calendars }}"
+        data:
+          start_date_time: "{{ now() }}"
+          end_date_time: "{{ today_at() + timedelta(days=1) }}"
+        response_variable: cal
+      - variables:
+          agenda: >
+            {% set ns = namespace(lines=[]) %}
+            {% for cal_id, data in cal.items() %}{% for e in data.events %}
+              {% set when = 'all day' if e.start | length == 10
+                 else as_datetime(e.start).strftime('%-I:%M %p') %}
+              {% set ns.lines = ns.lines + [when ~ ' ' ~ e.summary] %}
+            {% endfor %}{% endfor %}
+            {{ ns.lines | sort | join('; ') }}
+  - action: vestaboard_local.ai_message
+    data:
+      only_when_active: true
+      skip_if_busy: true
+      duration: "{{ (minutes | int(20)) * 60 }}"
+      prompt: |-
+        You write the occasional short note for a split-flap message board in a family home.
+        Tone: {{ tone }}.
+        It is {{ now().strftime('%A, %B %-d, %-I:%M %p') }}.
+        {% for w in weather %}Weather: {{ states(w) }}, {{ state_attr(w, 'temperature') }} degrees.
+        {% endfor %}{% if agenda %}Still to come today: {{ agenda }}
+        {% endif %}{% if things %}Around the house:
+        {% for e in things %}- {{ state_attr(e, 'friendly_name') or e }}: {{ states(e) }}
+        {% endfor %}{% endif %}
+        Pick one thing worth a smile or a heads-up and write about it. If nothing stands out, write
+        something about the time of day or the season instead. Don't list everything, and don't
+        mention device names or technical states word for word.

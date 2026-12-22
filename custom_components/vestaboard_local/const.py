@@ -35,6 +35,7 @@ DEFAULT_SETTINGS = {
     "transition": "none",
     "step_interval_ms": 0,
     "step_size": 1,
+    "message_minutes": 60,
 }
 
 # What Claude writes on a refill (originals only, never "real" quotes).

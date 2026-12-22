@@ -268,6 +268,85 @@ add_to_library:
       default: manual
       selector:
         text: null
+post_message:
+  name: Post a message
+  description: Show a message on the board, the same as typing in the Message box. It goes back to the rotation
+    afterwards.
+  fields:
+    message:
+      required: true
+      example: Dinner at 7!
+      selector:
+        text:
+          multiline: true
+    minutes:
+      description: How long to show it. 0 = until the rotation moves on. Leave empty to use the Message display
+        time setting.
+      selector:
+        number:
+          min: 0
+          max: 1440
+          unit_of_measurement: min
+ai_message:
+  name: Claude message
+  description: Ask Claude (your AI Task) to write a message that fits the board, from your prompt, and show it.
+    Returns the text.
+  fields:
+    prompt:
+      required: true
+      example: 'Write a cheerful note: it is snowing and everyone is home.'
+      selector:
+        text:
+          multiline: true
+    duration:
+      description: Seconds to show it before going back to the previous message. Leave empty to keep it up.
+      selector:
+        number:
+          min: 5
+          max: 86400
+          unit_of_measurement: s
+    show:
+      description: Turn off to only get the text back without showing it.
+      default: true
+      selector:
+        boolean: null
+    skip_if_busy:
+      description: Don't interrupt another temporary message (now playing, welcome home, ...).
+      default: false
+      selector:
+        boolean: null
+    only_when_active:
+      description: Skip it during quiet hours, or when nobody's home and "Pause when nobody's home" is on.
+      default: false
+      selector:
+        boolean: null
+    transition:
+      description: Flap animation for this message. Leave empty to use the Transition setting.
+      selector:
+        select:
+          options:
+          - none
+          - mix
+          - column
+          - reverse-column
+          - edges-to-center
+          - row
+          - diagonal
+          - random
+    step_interval_ms:
+      description: Milliseconds between animation steps (0 = as fast as possible).
+      selector:
+        number:
+          min: 0
+          max: 10000
+          step: 50
+          unit_of_measurement: ms
+    step_size:
+      description: How many columns/rows flip at once.
+      selector:
+        number:
+          min: 1
+          max: 22
 generate_content:
   name: Ask Claude for new content
   description: Claude writes original shower thoughts, motivational and leadership lines and adds them to your library.

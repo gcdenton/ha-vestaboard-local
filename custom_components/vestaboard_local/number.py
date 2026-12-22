@@ -13,6 +13,7 @@ from .entity import VestaboardEntity
 NUMBERS = [
     # key, name, icon, min, max, step, unit, config category?
     ("interval_minutes", "Minutes between messages", "mdi:timer-outline", 5, 180, 5, UnitOfTime.MINUTES, False),
+    ("message_minutes", "Message display time", "mdi:message-badge", 0, 1440, 5, UnitOfTime.MINUTES, False),
     ("step_interval_ms", "Transition step delay", "mdi:timer-sand", 0, 1000, 50, UnitOfTime.MILLISECONDS, True),
     ("step_size", "Transition columns per step", "mdi:view-column", 1, 6, 1, None, True),
 ]

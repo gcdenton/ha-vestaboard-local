@@ -1,9 +1,9 @@
 blueprint:
   name: Vestaboard - good morning
   description: >-
-    A morning card with the date and the day's forecast, or a short note written by Claude
-    from the same forecast. Set the time to (or after) your quiet-hours end; it's skipped
-    during quiet hours and when nobody's home.
+    A morning card with the date and the day's forecast, or a short note written by Claude that
+    can also cover today's calendar and your commute. Set the time to (or after) your
+    quiet-hours end; it's skipped during quiet hours and when nobody's home.
   domain: automation
   source_url: https://github.com/gcdenton/ha-vestaboard-local/blob/main/blueprints/automation/vestaboard_local/good_morning.yaml
   input:
@@ -19,10 +19,26 @@ blueprint:
           domain: weather
     use_claude:
       name: Let Claude write it
-      description: Needs the Anthropic integration set as Home Assistant's default AI Task.
+      description: Needs the Anthropic integration (see the Vestaboard Local README).
       default: false
       selector:
         boolean:
+    calendars:
+      name: Calendars (Claude only)
+      description: Today's events from these calendars go into Claude's note.
+      default: []
+      selector:
+        entity:
+          domain: calendar
+          multiple: true
+    travel_times:
+      name: Commute times (Claude only)
+      description: Travel-time sensors, e.g. from the Waze Travel Time integration.
+      default: []
+      selector:
+        entity:
+          domain: sensor
+          multiple: true
     minutes:
       name: Show it for
       default: 90
@@ -36,7 +52,10 @@ triggers:
 variables:
   w: !input weather
   use_claude: !input use_claude
+  calendars: !input calendars
+  travel_times: !input travel_times
   minutes: !input minutes
+  agenda: ""
 actions:
   - action: weather.get_forecasts
     target:
@@ -54,25 +73,39 @@ actions:
       - condition: template
         value_template: "{{ use_claude }}"
     then:
-      - action: ai_task.generate_data
-        data:
-          task_name: vestaboard morning note
-          instructions: |-
-            Write a cheerful good-morning note for a split-flap board in a family home.
-            Today is {{ now().strftime('%A, %B %-d') }}.
-            Current weather: {{ cond }}, {{ state_attr(w, 'temperature') }} degrees.
-            Today's forecast: {{ today | tojson }}
-
-            Rules: at most 5 lines, each line at most 22 characters. Mention the high/low
-            and anything worth preparing for (rain, wind, cold). One light touch of humor.
-            Only letters, numbers, spaces and . , ' ! ? - : ; ( ) & / % and the degree sign.
-            Output just the lines.
-        response_variable: note
-      - action: vestaboard_local.send_text
+      - if:
+          - condition: template
+            value_template: "{{ calendars | length > 0 }}"
+        then:
+          - action: calendar.get_events
+            target:
+              entity_id: "{{ calendars }}"
+            data:
+              start_date_time: "{{ today_at() }}"
+              end_date_time: "{{ today_at() + timedelta(days=1) }}"
+            response_variable: cal
+          - variables:
+              agenda: >
+                {% set ns = namespace(lines=[]) %}
+                {% for cal_id, data in cal.items() %}{% for e in data.events %}
+                  {% set when = 'all day' if e.start | length == 10
+                     else as_datetime(e.start).strftime('%-I:%M %p') %}
+                  {% set ns.lines = ns.lines + [when ~ ' ' ~ e.summary] %}
+                {% endfor %}{% endfor %}
+                {{ ns.lines | sort | join('; ') }}
+      - action: vestaboard_local.ai_message
         data:
           only_when_active: true
           duration: "{{ (minutes | int(90)) * 60 }}"
-          text: "{{ note.data }}"
+          prompt: |-
+            Write a cheerful good-morning note for a split-flap board in a family home.
+            Today is {{ now().strftime('%A, %B %-d') }}.
+            Weather now: {{ cond }}, {{ state_attr(w, 'temperature') }} degrees.
+            Today's forecast: {{ today | tojson }}
+            {% if agenda %}Today's calendar: {{ agenda }}{% else %}No calendar events today.{% endif %}
+            {% if travel_times %}Commute right now: {% for s in travel_times %}{{ state_attr(s, 'friendly_name') }} {{ states(s) }} {{ state_attr(s, 'unit_of_measurement') or '' }}{{ '; ' if not loop.last }}{% endfor %}{% endif %}
+            Lead with what matters most today (the first event, a slow commute, or the weather),
+            mention the high/low, and add one light touch of humor if there's room.
     else:
       - action: vestaboard_local.send_text
         data:

@@ -22,7 +22,7 @@ from homeassistant.helpers.event import (
 )
 import homeassistant.util.dt as dt_util
 
-from .api import VestaboardError, async_post
+from .api import VestaboardError, async_post, async_read
 from .const import (
     CLAUDE_REFILL,
     CLAUDE_THEMES,
@@ -38,7 +38,7 @@ from .const import (
     PATTERNS_NAME,
     STRATEGIES,
 )
-from .layout import BOARD_SIZES, grid_to_text, render_text
+from .layout import BOARD_SIZES, compose_lines, grid_to_text, render_text
 from .library import Library, parse_lines
 from .patterns import make_pattern
 
@@ -98,12 +98,17 @@ class Board:
         self.temp_until: float | None = None
         self.last_sent: datetime | None = None
         self.current: dict = {}
+        self.current_grid: list[list[int]] | None = None
+        self.last_message: str = ""
         self.last_error: str | None = None
 
     # ------------------------------------------------------------------ lifecycle
     async def async_load(self) -> None:
         await self.hass.async_add_executor_job(self.library.load)
         _LOGGER.info("Vestaboard library loaded: %s", self.library.counts())
+        grid = await async_read(async_get_clientsession(self.hass), self.host, self.api_key)
+        if grid and len(grid) == self.rows and all(len(r) == self.cols for r in grid):
+            self.current_grid = grid  # so the board picture is right from the start
 
     def category_names(self) -> dict[str, str]:
         names = {c: self.library.names.get(c, c) for c in self.library.items}
@@ -217,6 +222,7 @@ class Board:
 
     def _record(self, meta: dict, grid: list[list[int]], anim: dict | None, duration: int | None) -> None:
         self.last_sent = dt_util.utcnow()
+        self.current_grid = grid
         self.current = {
             **meta,
             "temporary": bool(duration),
@@ -301,6 +307,46 @@ class Board:
                                "item_id": item.id}, None, anim_data)
         await self.hass.async_add_executor_job(self.library.save_history)
         return {"category": item.category, "text": item.text, "by": item.by}
+
+    async def post_message(self, text: str, minutes: float | None = None) -> None:
+        """The message box: show text now; temporary for `minutes` (0 = until the rotation moves on)."""
+        self.last_message = text
+        minutes = self.settings["message_minutes"] if minutes is None else minutes
+        duration = int(float(minutes) * 60) or None
+        await self.send_text(text, duration=duration)
+
+    async def async_ai_message(self, prompt: str, duration: int | None = None,
+                               anim_data: dict | None = None, show: bool = True) -> str:
+        """Ask Claude (the AI Task) for a message that fits the board, then show it."""
+        rules = (
+            f"\n\nIt will be shown on a split-flap board: at most {self.rows} lines, each at most "
+            f"{self.cols} characters, including spaces. Use only letters, numbers, spaces and "
+            ". , ' ! ? - : ; ( ) & / % and the degree sign. No emoji, no quotation marks around "
+            "it, no line numbers. Never invent facts that weren't given to you. Output only the message."
+        )
+        text = ""
+        for attempt in range(2):
+            data = {"task_name": "vestaboard message", "instructions": prompt + rules}
+            if attempt:
+                data["instructions"] += (f"\n\nYour previous answer was too long for the board:\n{text}\n"
+                                         "Write a shorter one.")
+            if self.ai_task_entity:
+                data["entity_id"] = self.ai_task_entity
+            try:
+                resp = await self.hass.services.async_call(
+                    "ai_task", "generate_data", data, blocking=True, return_response=True)
+            except ServiceNotFound as err:
+                raise HomeAssistantError(
+                    "No AI Task is set up. Add the Anthropic integration and choose it in "
+                    "Vestaboard Local's options (or make it the default AI Task).") from err
+            text = str((resp or {}).get("data") or "").strip().strip("`").strip('"').strip()
+            if text and compose_lines(text, None, self.rows, self.cols) is not None:
+                break
+        if not text:
+            raise HomeAssistantError("Claude returned an empty message")
+        if show:
+            await self.send_text(text, duration=duration, anim_data=anim_data)
+        return text
 
     async def _safe(self, coro) -> None:
         """Run a board action from a timer: log failures instead of raising."""

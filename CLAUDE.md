@@ -12,12 +12,15 @@ as a custom repository. Not published to the HACS store; Issues are off on purpo
     token for the key).
   - `board.py`: the engine (sending, temporary messages, rotation scheduler, quiet hours,
     away mode via `zone.home`, Claude refill through `ai_task.generate_data`).
-  - Entities (`switch/number/select/time/sensor/button.py`) only edit `board.settings`
+  - `render.py`: the board as an SVG picture (no Pillow), served by `image.py`.
+  - Entities (`switch/number/select/time/sensor/button/text/image.py`) only edit `board.settings`
     / `board.categories` and restore them on restart.
   - `library/*.json`: bundled content, replaced on update. Users' own and Claude-written
     content goes to `/config/vestaboard/library` (option `library_dir`) and is never
     overwritten. Items de-duplicate across both.
-- `blueprints/automation/vestaboard_local/`: now playing, welcome home, good morning.
+- `blueprints/automation/vestaboard_local/`: now playing, welcome home, good morning, Claude note.
+- `blueprints/script/vestaboard_local/post_message.yaml`: script for voice/Claude (MCP).
+- Blueprint variables must not be named `context` (reserved by Home Assistant).
 - `tests/`: pytest against real HA core with `pytest-homeassistant-custom-component`.
 
 ## Rules

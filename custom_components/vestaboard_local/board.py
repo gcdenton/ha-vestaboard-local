@@ -27,6 +27,7 @@ from .const import (
     CLAUDE_REFILL,
     CLAUDE_THEMES,
     CONF_AI_TASK_ENTITY,
+    CONF_BUILTIN_LIBRARY,
     CONF_LIBRARY_DIR,
     CONF_MIN_INTERVAL,
     CONF_MODEL,
@@ -76,7 +77,8 @@ class Board:
         self.min_interval = float(opts.get(CONF_MIN_INTERVAL, DEFAULT_MIN_INTERVAL))
         self.ai_task_entity: str | None = opts.get(CONF_AI_TASK_ENTITY) or None
         lib_dir = hass.config.path(opts.get(CONF_LIBRARY_DIR, DEFAULT_LIBRARY_DIR))
-        self.library = Library(BUNDLED_LIBRARY, lib_dir,
+        bundled = BUNDLED_LIBRARY if opts.get(CONF_BUILTIN_LIBRARY, True) else None
+        self.library = Library(bundled, lib_dir,
                                os.path.join(os.path.dirname(lib_dir), "history.json"), HISTORY_SIZE)
 
         self.settings: dict = dict(DEFAULT_SETTINGS)
@@ -100,6 +102,7 @@ class Board:
         self.current: dict = {}
         self.current_grid: list[list[int]] | None = None
         self.last_message: str = ""
+        self.last_quote: str = ""
         self.last_error: str | None = None
 
     # ------------------------------------------------------------------ lifecycle
@@ -314,6 +317,21 @@ class Board:
         minutes = self.settings["message_minutes"] if minutes is None else minutes
         duration = int(float(minutes) * 60) or None
         await self.send_text(text, duration=duration)
+
+    async def add_quote(self, line: str, category: str | None = None) -> dict:
+        """The Add a quote box: 'text | author' into the chosen category (your own folder)."""
+        category = category or self.settings.get("quote_category") or next(iter(self.library.items), "my_quotes")
+        entries = parse_lines(line)
+        if not entries:
+            raise HomeAssistantError("Type a quote first (optionally: quote | author).")
+        result = await self.hass.async_add_executor_job(
+            self.library.add, category, entries, "added", self.rows, self.cols)
+        if not result["added"]:
+            reason = result["rejected"][0]["reason"] if result["rejected"] else "not added"
+            raise HomeAssistantError(f"Quote not added: {reason}.")
+        self.last_quote = entries[0][0]
+        self._notify()
+        return result
 
     async def async_ai_message(self, prompt: str, duration: int | None = None,
                                anim_data: dict | None = None, show: bool = True) -> str:

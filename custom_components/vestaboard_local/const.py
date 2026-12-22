@@ -9,6 +9,7 @@ CONF_ENABLEMENT_TOKEN = "enablement_token"
 CONF_LIBRARY_DIR = "library_dir"
 CONF_MIN_INTERVAL = "min_seconds_between_writes"
 CONF_AI_TASK_ENTITY = "ai_task_entity"
+CONF_BUILTIN_LIBRARY = "use_builtin_library"
 
 DEFAULT_LIBRARY_DIR = "vestaboard/library"
 DEFAULT_MIN_INTERVAL = 10
@@ -36,6 +37,7 @@ DEFAULT_SETTINGS = {
     "step_interval_ms": 0,
     "step_size": 1,
     "message_minutes": 60,
+    "quote_category": None,
 }
 
 # What Claude writes on a refill (originals only, never "real" quotes).

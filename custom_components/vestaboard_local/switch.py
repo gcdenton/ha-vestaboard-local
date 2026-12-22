@@ -5,9 +5,11 @@ from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_OFF, STATE_ON, EntityCategory
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
+from .const import DOMAIN
 from .entity import VestaboardEntity
 
 SETTING_SWITCHES = [
@@ -29,7 +31,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry,
                             async_add_entities: AddEntitiesCallback) -> None:
     board = entry.runtime_data
     entities: list[SwitchEntity] = [SettingSwitch(board, *s) for s in SETTING_SWITCHES]
-    entities += [CategorySwitch(board, cat, name) for cat, name in board.category_names().items()]
+    registry = er.async_get(hass)
+    for cat, name in board.category_names().items():
+        sw = CategorySwitch(board, cat, name)
+        entity_id = registry.async_get_entity_id("switch", DOMAIN, sw.unique_id)
+        entry_ = registry.async_get(entity_id) if entity_id else None
+        if entry_ and entry_.disabled:
+            board.categories[cat] = False  # a hidden/disabled category switch means "off"
+        entities.append(sw)
     async_add_entities(entities)
 
 

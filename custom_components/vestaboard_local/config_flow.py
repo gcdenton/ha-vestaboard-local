@@ -14,6 +14,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .api import VestaboardAuthError, VestaboardError, async_check, async_enable
 from .const import (
     CONF_AI_TASK_ENTITY,
+    CONF_BUILTIN_LIBRARY,
     CONF_ENABLEMENT_TOKEN,
     CONF_LIBRARY_DIR,
     CONF_MIN_INTERVAL,
@@ -120,6 +121,8 @@ class VestaboardOptionsFlow(OptionsFlow):
             vol.Optional(CONF_AI_TASK_ENTITY,
                          description={"suggested_value": opts.get(CONF_AI_TASK_ENTITY)}):
                 selector.EntitySelector(selector.EntitySelectorConfig(domain="ai_task")),
+            vol.Required(CONF_BUILTIN_LIBRARY, default=opts.get(CONF_BUILTIN_LIBRARY, True)):
+                selector.BooleanSelector(),
             vol.Required(CONF_LIBRARY_DIR, default=opts.get(CONF_LIBRARY_DIR, DEFAULT_LIBRARY_DIR)):
                 selector.TextSelector(),
             vol.Required(CONF_MIN_INTERVAL, default=opts.get(CONF_MIN_INTERVAL, DEFAULT_MIN_INTERVAL)):

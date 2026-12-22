@@ -50,12 +50,14 @@
         "data": {
           "ai_task_entity": "AI Task for Claude content",
           "library_dir": "Your library folder",
-          "min_seconds_between_writes": "Minimum seconds between messages"
+          "min_seconds_between_writes": "Minimum seconds between messages",
+          "use_builtin_library": "Use the built-in quote library"
         },
         "data_description": {
           "ai_task_entity": "Leave empty to use Home Assistant's default AI Task (Settings > System > General).",
           "library_dir": "Folder inside /config for your own and Claude-written content. Updates never touch it.",
-          "min_seconds_between_writes": "Gives the flaps time to settle before the next message."
+          "min_seconds_between_writes": "Gives the flaps time to settle before the next message.",
+          "use_builtin_library": "Turn off to show only your own quotes (and Claude's) from your library folder."
         }
       }
     }

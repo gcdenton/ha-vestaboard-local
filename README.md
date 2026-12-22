@@ -38,6 +38,7 @@ Updates appear in the Marketplace like any other integration.
 | Message | Type text here and it goes to the board (also from the phone app) |
 | Message display time | How long a typed message stays up before the rotation resumes (0 = until the next rotation change) |
 | Board | A picture of what the board shows right now, for dashboards |
+| Add a quote / Quote category | Type `quote | author` to save a quote to your library, in the chosen category |
 | Rotation | Turns the automatic rotation on or off |
 | Minutes between messages | How often the rotation changes the board |
 | Quiet hours start / end | No rotation in between. The board says "Good night", then goes blank. |
@@ -98,13 +99,27 @@ films or comics, because it can misremember them.
 
 ## Content
 
-Bundled categories: Motivational, Leadership, Star Wars, Calvin and Hobbes, Shower thoughts,
+Built-in categories: Motivational, Leadership, Star Wars, Calvin and Hobbes, Shower thoughts,
 Architecture & design, plus 12 generated pattern styles. Nothing repeats until a category runs out.
 
-Add your own with **Developer tools → Actions → Vestaboard Local: Add to library**, one per line
-as `text | attribution`. Duplicates and lines too long for the board are rejected. Your
-additions (and Claude's) are saved in `/config/vestaboard/library/` and survive updates. A new
-category gets its own switch after a restart.
+**Don't want a category?** Turn its switch off (or hide/disable the switch entity; that counts as
+off too). It stays off through updates. Deleting the built-in files doesn't work: updates put them
+back. To use only your own quotes, turn off **Use the built-in quote library** in
+**Vestaboard Local → Configure**.
+
+**Add quotes** from the device page: pick a **Quote category**, then type `quote | author` (the
+author is optional) in **Add a quote**. Duplicates and lines too long for the board are rejected.
+The action `vestaboard_local.add_to_library` does the same for many lines at once.
+
+**Your own categories:** put a file like this in `/config/vestaboard/library/`, then restart.
+A **Category: Family sayings** switch appears:
+
+```json
+{"category": "family_sayings", "name": "Family sayings",
+ "items": [{"text": "We don't do boring.", "by": "Mom"}, {"text": "Snacks first."}]}
+```
+
+Everything you and Claude add lives in that folder and is never touched by updates.
 
 ## Actions
 
@@ -137,6 +152,8 @@ cards:
     entities:
       - text.vestaboard_message
       - number.vestaboard_message_display_time
+      - select.vestaboard_quote_category
+      - text.vestaboard_add_a_quote
       - switch.vestaboard_rotation
       - number.vestaboard_minutes_between_messages
       - time.vestaboard_quiet_hours_start
